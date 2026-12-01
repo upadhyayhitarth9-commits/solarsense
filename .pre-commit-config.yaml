@@ -1,0 +1,35 @@
+# Checks that run automatically on every `git commit` (install once: `make install-dev`).
+# If a hook fixes something (formatting, trailing spaces), just `git add` and commit again.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-added-large-files   # stops images, datasets and checkpoints sneaking into git
+        args: ["--maxkb=2000"]
+
+  # Uses the ruff version pinned in pyproject.toml, so the hook and CI always agree.
+  - repo: local
+    hooks:
+      - id: ruff-lint
+        name: ruff lint
+        entry: ruff check --fix
+        language: system
+        types_or: [python, jupyter]
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format
+        language: system
+        types_or: [python, jupyter]
+
+  - repo: local
+    hooks:
+      - id: no-kaggle-token
+        name: never commit kaggle.json
+        entry: kaggle.json must not be committed (it contains your API key)
+        language: fail
+        files: (^|/)kaggle\.json$

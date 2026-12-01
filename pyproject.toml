@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solarsense"
+version = "0.1.0"
+description = "Solar panel condition classification, synthetic defect generation and solar power forecasting"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.3",
+    "torchvision>=0.18",
+    "numpy",
+    "pandas",
+    "scipy",
+    "scikit-learn",
+    "matplotlib",
+    "pillow",
+    "pyyaml",
+    "kagglehub",
+]
+
+[project.optional-dependencies]
+# Tool versions are pinned so your machine, Claude's workspace and CI format code identically.
+dev = ["pytest>=8", "ruff==0.16.9", "pre-commit>=3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# ---------------------------------------------------------------------------
+# Ruff: one tool for linting and formatting
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+# E/W pycodestyle, F pyflakes (real bugs), I import order, B bugbear (likely bugs),
+# UP modern syntax, SIM simplifications
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]  # long lines are handled by the formatter
+
+[tool.ruff.lint.per-file-ignores]
+# Notebooks end cells with a bare expression to display it, and import after setup cells
+"*.ipynb" = ["B018", "E402"]
+"scripts/*.py" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["solarsense"]
+
+# ---------------------------------------------------------------------------
+# Pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+filterwarnings = ["ignore::DeprecationWarning"]

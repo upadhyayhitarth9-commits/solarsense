@@ -1,0 +1,17 @@
+# Everything below is already installed on Google Colab.
+# For local development: pip install -r requirements.txt
+torch>=2.3
+torchvision>=0.18
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+pillow
+pyyaml
+kagglehub
+
+# Coming later in the project (uncomment when needed):
+# grad-cam          # Grad-CAM heatmaps (Week 1, after transfer learning)
+# timm              # EfficientNet and other pretrained backbones
+# streamlit         # dashboard (Week 4)

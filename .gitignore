@@ -1,0 +1,24 @@
+# Secrets: never commit your Kaggle token
+kaggle.json
+.env
+
+# Data and training outputs live on Google Drive / the kagglehub cache, not in git
+data/
+outputs/
+*.pt
+*.pth
+*.ckpt
+
+# Claude Code personal settings (the shared CLAUDE.md IS committed)
+.claude/settings.local.json
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS
+.DS_Store

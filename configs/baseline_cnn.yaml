@@ -1,0 +1,17 @@
+# Baseline: small CNN trained from scratch, no augmentation (Part 2 condition a).
+# Any field of solarsense.train.TrainConfig can be set here.
+run_name: small_cnn_noaug
+model: small_cnn
+image_size: 224
+batch_size: 32
+epochs: 40
+lr: 0.001
+weight_decay: 0.0001
+augment: false
+class_weighted_loss: false
+patience: 12
+num_workers: 2
+seed: 42
+amp: true
+splits_dir: splits
+output_dir: outputs
