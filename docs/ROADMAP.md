@@ -6,6 +6,9 @@ Copy tickets into GitHub Issues when the repo is up (SS-03).
 
 **Status:** ⬜ backlog · 🟦 ready · 🟨 in progress · 🟪 in review · ✅ done
 
+**Scope:** **Core** = part of the committed project · **Stretch** = only if time allows, after the
+Core tickets of that part are done. Tickets added later are tagged; untagged tickets are Core.
+
 ## Sprint 1 (Week 1): foundations and Part 1 baseline
 
 | ID | Ticket | Owner | Reviewer | Depends | Status |
@@ -18,6 +21,7 @@ Copy tickets into GitHub Issues when the repo is up (SS-03).
 | SS-06 | Grad-CAM heatmaps (module + notebook) | You | Claude | SS-05 | ⬜ |
 | SS-07 | Results aggregation: `runs.csv` → mean ± std tables and plots | Claude | You | SS-02 | ⬜ |
 | SS-08 | Experiment: Part 1 model comparison (4 models × 3 seeds) | You | Claude | SS-05, SS-07 | ⬜ |
+| SS-09 | **Core:** CLIP zero-shot baseline (no training), compared with the trained models | You | Claude | SS-04 | ⬜ |
 
 ## Sprint 2 (Week 2): Part 2, synthetic rare defects
 
@@ -29,16 +33,19 @@ Copy tickets into GitHub Issues when the repo is up (SS-03).
 | SS-13 | FID evaluation module | Claude | You | SS-10 | ⬜ |
 | SS-14 | Augmentation experiment harness: conditions a/b/c × seeds | Claude | You | SS-07 | ⬜ |
 | SS-15 | Experiment: does synthetic data raise rare-class recall? | You | Claude | SS-12–14 | ⬜ |
+| SS-16 | **Stretch:** small diffusion model (DDPM) on rare-class training images; FID and usefulness vs the GAN | You | Claude | SS-10, SS-13 | ⬜ |
 
 ## Sprint 3 (Week 3): Part 3, solar power forecasting
 
 | ID | Ticket | Owner | Reviewer | Depends | Status |
 |---|---|---|---|---|---|
 | SS-20 | SKIPP'D download, dataset and loader with tests | Claude | You | | ⬜ |
-| SS-21 | Persistence baseline and forecast metrics (RMSE, MAE, skill) | You | Claude | SS-20 | ⬜ |
+| SS-21 | Persistence and pvlib smart-persistence baselines, clear-sky-index target, forecast metrics (RMSE, MAE, skill) | You | Claude | SS-20 | ⬜ |
 | SS-22 | CNN on a single sky image | You | Claude | SS-21 | ⬜ |
 | SS-23 | CNN + LSTM on image sequences | You | Claude | SS-22 | ⬜ |
 | SS-24 | Transformer forecaster | You | Claude (pairing) | SS-23 | ⬜ |
+| SS-25 | **Stretch:** next-frame "world model" that predicts the next sky image, vs copy-the-last-frame | You | Claude | SS-20 | ⬜ |
+| SS-27 | **Stretch:** ETL upgrade: SKIPP'D to Parquet by day, DuckDB for runs and image metadata, data quality report | Claude | You | SS-20 | ⬜ |
 
 ## Sprint 4 (Week 4): product and delivery
 
@@ -125,3 +132,34 @@ std over seeds. Needed before any multi-seed comparison (SS-08, SS-15).
       and a grouped bar plot with error bars
 - [ ] Tests with a synthetic registry
 - [ ] Excludes `-dirty` runs by default, with a flag to include them
+
+---
+
+## Ticket details: scope additions
+
+### SS-09: CLIP zero-shot baseline (You) · Core · Part 1
+
+Pretrained CLIP with one text prompt per class (e.g. "a photo of a dusty solar panel"), no
+training. Choose the prompts on the **validation** set, then evaluate **once** on the frozen test
+set (ADR 0003). Compare macro-F1 and per-class recall with the trained models (SS-08).
+
+### SS-16: Small diffusion model (You) · Stretch · Part 2
+
+A small DDPM trained on rare-class **training** images only (rule 3 in CLAUDE.md). Compare FID
+(SS-13) and usefulness for rare-class recall with the GAN (SS-11/SS-12).
+
+### SS-21 (extended): stronger forecasting baselines (You) · Part 3
+
+Alongside plain persistence, add a pvlib "smart persistence" baseline (persist the clear-sky
+index instead of raw power) and a clear-sky-index target, so later models are judged against a
+baseline that already accounts for the sun's daily path.
+
+### SS-25: Next-frame world model (You) · Stretch · Part 3
+
+Predict the next sky image from the previous frames. Compare with "copy the last frame" and show
+predicted vs actual frames side by side.
+
+### SS-27: ETL upgrade (Claude) · Stretch · Part 3
+
+Store SKIPP'D as Parquet partitioned by day, keep runs and image metadata in a DuckDB database,
+and produce a data quality report.
