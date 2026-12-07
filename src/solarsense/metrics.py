@@ -8,8 +8,11 @@ import pandas as pd
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_recall_fscore_support
 
 # A colour-blind-safe categorical order, always used in this order so the same
-# series keeps the same colour in every figure of the report.
-SERIES_COLORS = ["#2a78d6", "#eb6834", "#1baf7a"]
+# series keeps the same colour in every figure of the report. Neighbouring
+# colours stay distinguishable for colour-blind readers, which is what matters
+# for side-by-side bars and lines. More than 8 series is never "cycle the
+# colours": split the figure instead.
+SERIES_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 
 
 def compute_metrics(y_true, y_pred, classes: list[str]) -> dict:
@@ -84,7 +87,7 @@ def plot_history(history: pd.DataFrame, title: str = ""):
       * both flat and high -> underfitting (model too small, LR too low, bug)
       * very jagged val curves -> the val set is small; don't over-read single epochs
     """
-    blue, orange, aqua = SERIES_COLORS
+    blue, orange, aqua = SERIES_COLORS[:3]
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
     axes[0].plot(history["epoch"], history["train_loss"], color=blue, lw=2, label="train")
     axes[0].plot(history["epoch"], history["val_loss"], color=orange, lw=2, label="val")
