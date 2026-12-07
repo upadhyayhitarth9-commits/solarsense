@@ -28,6 +28,7 @@ from solarsense.train import (  # noqa: E402
     overfit_one_batch,
     run_experiment,
 )
+from solarsense.utils import get_device  # noqa: E402
 
 SIZE = 64  # small images keep the CPU tests fast
 
@@ -129,6 +130,8 @@ def test_run_experiment_end_to_end(splits_dir, class_root, tmp_path):
     registry = pd.read_csv(tmp_path / "runs.csv")
     assert list(registry["run_id"]) == [run["run_id"]]
     assert 0.0 <= registry.loc[0, "val_macro_f1"] <= 1.0
+    assert registry.loc[0, "device"] == "cpu"
+    assert info["device"] == "cpu"
 
     test = evaluate_on_test(run)
     assert (run_dir / "test_metrics.json").exists()
@@ -139,3 +142,52 @@ def test_run_experiment_end_to_end(splits_dir, class_root, tmp_path):
     run2 = run_experiment(cfg, class_root)
     assert run2["run_dir"] != run_dir
     assert len(pd.read_csv(tmp_path / "runs.csv")) == 2
+
+
+# --- device selection -------------------------------------------------------------
+def test_device_override_is_respected():
+    assert get_device().type == "cpu"  # conftest sets SOLARSENSE_DEVICE=cpu
+
+
+def test_device_override_rejects_unknown_name(monkeypatch):
+    monkeypatch.setenv("SOLARSENSE_DEVICE", "tpu")
+    with pytest.raises(ValueError, match="tpu"):
+        get_device()
+
+
+def test_device_override_rejects_unavailable_device(monkeypatch):
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    monkeypatch.setenv("SOLARSENSE_DEVICE", "cuda")
+    with pytest.raises(RuntimeError, match="not available"):
+        get_device()
+
+
+@pytest.mark.parametrize(
+    "cuda, mps, expected", [(True, True, "cuda"), (False, True, "mps"), (False, False, "cpu")]
+)
+def test_default_device_prefers_nvidia_then_apple_gpu(monkeypatch, cuda, mps, expected):
+    monkeypatch.delenv("SOLARSENSE_DEVICE")
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: cuda)
+    monkeypatch.setattr(torch.backends.mps, "is_available", lambda: mps)
+    assert get_device().type == expected
+
+
+@pytest.mark.skipif(not torch.backends.mps.is_available(), reason="needs an Apple GPU (MPS)")
+def test_run_experiment_on_mps(splits_dir, class_root, tmp_path, monkeypatch):
+    """A real (tiny) training run on the Apple GPU. amp=True is left on to check
+    that mixed precision is switched off on MPS instead of crashing."""
+    monkeypatch.setenv("SOLARSENSE_DEVICE", "mps")
+    cfg = TrainConfig(
+        run_name="smoke_mps",
+        image_size=SIZE,
+        batch_size=16,
+        epochs=1,
+        num_workers=0,
+        amp=True,
+        splits_dir=str(splits_dir),
+        output_dir=str(tmp_path),
+    )
+    run = run_experiment(cfg, class_root)
+    assert run["device"].type == "mps"
+    assert pd.read_csv(tmp_path / "runs.csv").loc[0, "device"] == "mps"
+    assert 0.0 <= evaluate_on_test(run)["macro_f1"] <= 1.0
