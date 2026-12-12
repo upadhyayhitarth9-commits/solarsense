@@ -98,3 +98,13 @@ def splits_dir(grouped, tmp_path_factory) -> Path:
     out = tmp_path_factory.mktemp("splits")
     di.save_splits(split, excluded, out)
     return out
+
+
+@pytest.fixture(autouse=True)
+def _train_on_cpu(monkeypatch):
+    """Run every test on the CPU, like CI, even on a Mac with an Apple GPU.
+
+    Keeps results identical across machines. Tests that need another device
+    override SOLARSENSE_DEVICE themselves.
+    """
+    monkeypatch.setenv("SOLARSENSE_DEVICE", "cpu")
