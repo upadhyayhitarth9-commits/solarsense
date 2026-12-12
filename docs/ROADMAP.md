@@ -13,13 +13,13 @@ Core tickets of that part are done. Tickets added later are tagged; untagged tic
 
 | ID | Ticket | Owner | Reviewer | Depends | Status |
 |---|---|---|---|---|---|
-| SS-01 | Repo scaffold, data pipeline, frozen split, baseline CNN, notebook 01 | Claude | You | | 🟪 |
-| SS-02 | Engineering setup: tests, CI, pre-commit, run registry, docs | Claude | You | SS-01 | 🟪 |
-| SS-03 | GitHub repo, branch protection, board, connect GitHub to Claude | You | Claude | SS-02 | 🟦 |
-| SS-04 | Run notebook 01 on Colab, freeze and commit split, fill data card | You | Claude | SS-03 | 🟦 |
+| SS-01 | Repo scaffold, data pipeline, frozen split, baseline CNN, notebook 01 | Claude | You | | ✅ |
+| SS-02 | Engineering setup: tests, CI, pre-commit, run registry, docs | Claude | You | SS-01 | ✅ |
+| SS-03 | GitHub repo, branch protection, board, connect GitHub to Claude | You | Claude | SS-02 | ✅ |
+| SS-04 | Run notebook 01 on Colab, freeze and commit split, fill data card | You | Claude | SS-03 | ✅ |
 | SS-05 | Transfer learning: ResNet-18 and EfficientNet-B0 | You | Claude | SS-04 | 🟦 |
 | SS-06 | Grad-CAM heatmaps (module + notebook) | You | Claude | SS-05 | ⬜ |
-| SS-07 | Results aggregation: `runs.csv` → mean ± std tables and plots | Claude | You | SS-02 | ⬜ |
+| SS-07 | Results aggregation: `runs.csv` → mean ± std tables and plots | Claude | You | SS-02 | 🟪 |
 | SS-08 | Experiment: Part 1 model comparison (4 models × 3 seeds) | You | Claude | SS-05, SS-07 | ⬜ |
 | SS-09 | **Core:** CLIP zero-shot baseline (no training), compared with the trained models | You | Claude | SS-04 | ⬜ |
 
@@ -128,10 +128,10 @@ TrainConfig(..., pretrained: bool = True, freeze_backbone: bool = False)
 std over seeds. Needed before any multi-seed comparison (SS-08, SS-15).
 
 **Acceptance criteria**
-- [ ] `src/solarsense/reporting.py`: `summarise_runs(registry, group_by=[...], metrics=[...])`
+- [x] `src/solarsense/reporting.py`: `summarise_runs(registry, group_by=[...], metrics=[...])`
       and a grouped bar plot with error bars
-- [ ] Tests with a synthetic registry
-- [ ] Excludes `-dirty` runs by default, with a flag to include them
+- [x] Tests with a synthetic registry
+- [x] Excludes `-dirty` runs by default, with a flag to include them
 
 ---
 
