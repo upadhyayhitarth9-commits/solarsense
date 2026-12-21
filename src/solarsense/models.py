@@ -1,12 +1,12 @@
-"""Model definitions. Week 1: a small CNN trained from scratch.
-
-Next step (transfer learning) adds pretrained ResNet / EfficientNet models to
-build_model(), so the training code never needs to change.
+"""Model definitions: a small CNN trained from scratch (week 1) and ImageNet-pretrained
+ResNet-18 / EfficientNet-B0 with a new final layer (SS-05). build_model() is the only
+entry point, so the training code is the same for every model.
 """
 
 from __future__ import annotations
 
 import torch
+import torchvision
 from torch import nn
 
 
@@ -69,7 +69,39 @@ class SmallCNN(nn.Module):
         return self.classifier(self.pool(self.features(x)))
 
 
-def build_model(name: str, num_classes: int = 6) -> nn.Module:
+def freeze_all_but(model: nn.Module, head: nn.Module) -> None:
+    """Switch off training for every weight except those in `head`.
+
+    requires_grad=False means the optimizer never changes that weight, so the
+    pretrained features stay exactly as learned on ImageNet and only the new
+    final layer learns. With few training images this means far fewer
+    weights to fit, so less overfitting, and training is faster.
+    """
+    for p in model.parameters():
+        p.requires_grad = False
+    for p in head.parameters():
+        p.requires_grad = True
+
+
+def build_model(
+    name: str, num_classes: int = 6, pretrained: bool = True, freeze_backbone: bool = False
+) -> nn.Module:
     if name == "small_cnn":
+        if freeze_backbone:
+            raise ValueError("small_cnn has no pretrained backbone to freeze")
         return SmallCNN(num_classes=num_classes)
-    raise ValueError(f"Unknown model '{name}'. Available: small_cnn")
+    if name == "resnet18":
+        weights = torchvision.models.ResNet18_Weights.DEFAULT if pretrained else None
+        model = torchvision.models.resnet18(weights=weights)
+        model.fc = nn.Linear(512, num_classes)
+        if freeze_backbone:
+            freeze_all_but(model, model.fc)
+        return model
+    if name == "efficientnet_b0":
+        weights = torchvision.models.EfficientNet_B0_Weights.DEFAULT if pretrained else None
+        model = torchvision.models.efficientnet_b0(weights=weights)
+        model.classifier[1] = nn.Linear(1280, num_classes)
+        if freeze_backbone:
+            freeze_all_but(model, model.classifier)
+        return model
+    raise ValueError(f"Unknown model '{name}'. Available: small_cnn, resnet18, efficientnet_b0")
