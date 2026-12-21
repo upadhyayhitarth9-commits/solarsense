@@ -77,9 +77,12 @@ Run `make check` (or the equivalents) before every commit you suggest.
 
 ## Environment
 
-* The laptop is for editing, tests and git (CPU only). **GPU training runs on Google Colab**,
-  either in the browser or via the Colab extension in VS Code.
-* A Colab runtime cannot see local files. Code gets there only via `git push` → the notebook's
+* The user runs notebooks **locally in VS Code** (`.venv` kernel) on an Apple-silicon Mac.
+  `get_device()` picks CUDA > Apple GPU (MPS) > CPU; MPS trains a ResNet-18 about 5x faster than the
+  CPU. Override with `SOLARSENSE_DEVICE=cpu|mps|cuda`; tests always force `cpu`, like CI.
+  **Google Colab** (browser or the VS Code Colab extension) stays the option for jobs too heavy
+  for the laptop, e.g. GAN training.
+* On Colab: a runtime cannot see local files. Code gets there only via `git push` → the notebook's
   setup cell clones/pulls the repo. Data is downloaded on the runtime with `kagglehub`. Run outputs
   (checkpoints, `runs.csv`) live on Google Drive under `MyDrive/SolarSense/`.
 * When the user pastes Colab errors or `runs.csv` rows, interpret them in the context of the ticket.

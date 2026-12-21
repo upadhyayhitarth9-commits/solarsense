@@ -50,10 +50,35 @@ def seed_everything(seed: int = 42) -> None:
     os.environ["PYTHONHASHSEED"] = str(seed)
 
 
+DEVICE_ENV_VAR = "SOLARSENSE_DEVICE"
+
+
 def get_device():
+    """Pick where the model trains: NVIDIA GPU (Colab) > Apple GPU (MPS, on a Mac) > CPU.
+
+    On an Apple-silicon Mac, MPS trains a ResNet-18 about 5x faster than the CPU.
+    Set the environment variable SOLARSENSE_DEVICE to cpu, cuda or mps to override
+    the choice, e.g. to check that a result does not depend on the device, or if
+    an operation is not supported on MPS. The tests force cpu, like CI.
+    """
     import torch
 
-    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    available = {
+        "cpu": True,
+        "cuda": torch.cuda.is_available(),
+        "mps": torch.backends.mps.is_available(),
+    }
+    requested = os.environ.get(DEVICE_ENV_VAR, "").strip().lower()
+    if requested:
+        if requested not in available:
+            raise ValueError(f"{DEVICE_ENV_VAR}={requested!r}: use one of {sorted(available)}")
+        if not available[requested]:
+            raise RuntimeError(f"{DEVICE_ENV_VAR}={requested!r}, but that device is not available here")
+        return torch.device(requested)
+    for name in ("cuda", "mps"):
+        if available[name]:
+            return torch.device(name)
+    return torch.device("cpu")
 
 
 def count_parameters(model) -> int:
@@ -109,8 +134,10 @@ def environment_info() -> dict:
         import torch
 
         info["gpu"] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
+        info["mps_available"] = torch.backends.mps.is_available()
     except ImportError:
         info["gpu"] = None
+        info["mps_available"] = None
     return info
 
 

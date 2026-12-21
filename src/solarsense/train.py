@@ -160,7 +160,10 @@ def run_experiment(cfg: TrainConfig, data_root: str | Path) -> dict:
     """
     seed_everything(cfg.seed)
     device = get_device()
+    # Mixed precision only on NVIDIA GPUs. On a Mac (MPS) training stays in float32:
+    # float16 support there is less mature, and MPS is already ~5x faster than the CPU.
     use_amp = cfg.amp and device.type == "cuda"
+    logger.info("Training on %s (mixed precision: %s)", device, use_amp)
     run_id = f"{cfg.run_name}-{timestamp()}"
     while (Path(cfg.output_dir) / run_id).exists():  # two runs started in the same second
         run_id += "b"
@@ -180,6 +183,7 @@ def run_experiment(cfg: TrainConfig, data_root: str | Path) -> dict:
             "run_id": run_id,
             "git_commit": commit,
             "started_at": timestamp(),
+            "device": str(device),
             "environment": environment_info(),
         },
         run_dir / "run_info.json",
@@ -290,6 +294,7 @@ def run_experiment(cfg: TrainConfig, data_root: str | Path) -> dict:
             "augment": cfg.augment,
             "class_weighted_loss": cfg.class_weighted_loss,
             "seed": cfg.seed,
+            "device": str(device),
             "lr": cfg.lr,
             "epochs_run": len(history),
             "best_epoch": best_epoch,
