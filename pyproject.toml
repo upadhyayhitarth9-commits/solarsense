@@ -19,6 +19,7 @@ dependencies = [
     "pillow",
     "pyyaml",
     "kagglehub",
+    "transformers>=5",  # CLIP zero-shot baseline (SS-09)
 ]
 
 [project.optional-dependencies]
