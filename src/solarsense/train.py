@@ -47,6 +47,8 @@ class TrainConfig:
     weight_decay: float = 1e-4
     augment: bool = False  # Part 2 condition (a) = False, (b) = True
     class_weighted_loss: bool = False
+    pretrained: bool = True  # start from ImageNet weights (ignored by small_cnn)
+    freeze_backbone: bool = False  # train only the new final layer
     patience: int = 12  # early stopping: epochs without val macro-F1 improvement
     num_workers: int = 2  # Colab gives you 2 CPU cores
     seed: int = 42
@@ -192,14 +194,18 @@ def run_experiment(cfg: TrainConfig, data_root: str | Path) -> dict:
     loaders = make_loaders(
         cfg.splits_dir, data_root, cfg.image_size, cfg.batch_size, cfg.augment, cfg.num_workers, cfg.seed
     )
-    model = build_model(cfg.model, num_classes=len(CLASSES)).to(device)
+    model = build_model(
+        cfg.model, num_classes=len(CLASSES), pretrained=cfg.pretrained, freeze_backbone=cfg.freeze_backbone
+    ).to(device)
 
     weight = None
     if cfg.class_weighted_loss:
         weight = class_weights(loaders["train"].dataset.targets, len(CLASSES)).to(device)
     criterion = nn.CrossEntropyLoss(weight=weight)
     # AdamW = Adam with weight decay applied correctly (a mild L2-style penalty).
-    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+    # Only trainable weights go to the optimizer: with freeze_backbone that is just the new head.
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    optimizer = torch.optim.AdamW(trainable, lr=cfg.lr, weight_decay=cfg.weight_decay)
     # Cosine schedule: start at lr, smoothly decay towards 0 by the last epoch.
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=cfg.epochs)
     scaler = torch.amp.GradScaler(device.type, enabled=use_amp)
@@ -293,6 +299,8 @@ def run_experiment(cfg: TrainConfig, data_root: str | Path) -> dict:
             "model": cfg.model,
             "augment": cfg.augment,
             "class_weighted_loss": cfg.class_weighted_loss,
+            "pretrained": cfg.pretrained,
+            "freeze_backbone": cfg.freeze_backbone,
             "seed": cfg.seed,
             "device": str(device),
             "lr": cfg.lr,
