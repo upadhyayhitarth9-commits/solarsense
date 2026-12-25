@@ -191,3 +191,25 @@ def test_run_experiment_on_mps(splits_dir, class_root, tmp_path, monkeypatch):
     assert run["device"].type == "mps"
     assert pd.read_csv(tmp_path / "runs.csv").loc[0, "device"] == "mps"
     assert 0.0 <= evaluate_on_test(run)["macro_f1"] <= 1.0
+
+
+def test_saved_run_is_evaluated_on_test_exactly_once(splits_dir, class_root, tmp_path):
+    from solarsense.train import evaluate_saved_run_on_test
+
+    cfg = TrainConfig(
+        run_name="smoke",
+        image_size=SIZE,
+        batch_size=16,
+        epochs=1,
+        num_workers=0,
+        amp=False,
+        splits_dir=str(splits_dir),
+        output_dir=str(tmp_path),
+    )
+    run = run_experiment(cfg, class_root)
+    metrics = evaluate_saved_run_on_test(run["run_dir"], class_root)
+    registry = pd.read_csv(tmp_path / "runs.csv")
+    assert registry.loc[0, "test_macro_f1"] == pytest.approx(metrics["macro_f1"])
+    assert (run["run_dir"] / "test_metrics.json").exists()
+    with pytest.raises(RuntimeError, match="already evaluated"):
+        evaluate_saved_run_on_test(run["run_dir"], class_root)
