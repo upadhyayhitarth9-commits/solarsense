@@ -28,7 +28,7 @@ Core tickets of that part are done. Tickets added later are tagged; untagged tic
 | ID | Ticket | Owner | Reviewer | Depends | Status |
 |---|---|---|---|---|---|
 | SS-10 | Rare-class training-image export and GAN data pipeline | Claude | You | SS-04 | 🟪 |
-| SS-11 | DCGAN on rare classes (baseline generator) | You | Claude | SS-10 | ⬜ |
+| SS-11 | DCGAN on rare classes (baseline generator) | You | Claude | SS-10 | 🟪 |
 | SS-12 | StyleGAN2-ADA (or diffusion) training on Colab | You | Claude (pairing) | SS-10 | ⬜ |
 | SS-13 | FID evaluation module | Claude | You | SS-10 | ⬜ |
 | SS-14 | Augmentation experiment harness: conditions a/b/c × seeds | Claude | You | SS-07 | ⬜ |

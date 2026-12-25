@@ -1,0 +1,20 @@
+# Conditional DCGAN on the rare-class training images (SS-11), 64 x 64.
+# Architecture and optimiser follow the DCGAN paper (Adam, lr 2e-4, beta1 0.5).
+# diffaugment: true because ~110 images are far too few for a plain GAN: the
+# discriminator would memorise them (Zhao et al., 2020).
+run_name: dcgan_rare
+export_dir: data/gan/rare_train_128
+classes: [Physical-damage, Electrical-damage]
+image_size: 64
+nz: 100
+ngf: 64
+ndf: 64
+batch_size: 32
+epochs: 1500
+lr: 0.0002
+beta1: 0.5
+real_label: 0.9
+diffaugment: true
+sample_every: 100
+seed: 42
+output_dir: outputs/gan
