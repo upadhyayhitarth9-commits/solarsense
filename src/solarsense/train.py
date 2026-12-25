@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 from dataclasses import asdict, dataclass
@@ -339,3 +340,19 @@ def evaluate_on_test(run: dict) -> dict:
     save_json(metrics, run["run_dir"] / "test_metrics.json")
     update_registry(run["registry"], run["run_id"], _metric_columns("test", metrics))
     return metrics
+
+
+def load_trained_model(run_dir: str | Path, device=None) -> tuple[nn.Module, TrainConfig]:
+    """Rebuild a finished run's best model from its folder (config.json + best.pt).
+
+    Used for analysis after training (Grad-CAM, the dashboard), so a model can be
+    reloaded from its run ID alone, with exactly the settings it was trained with.
+    """
+    run_dir = Path(run_dir)
+    device = device or get_device()
+    cfg = TrainConfig(**json.loads((run_dir / "config.json").read_text()))
+    # pretrained=False: the trained weights come from best.pt, so nothing is downloaded.
+    model = build_model(cfg.model, num_classes=len(CLASSES), pretrained=False)
+    ckpt = torch.load(run_dir / "best.pt", map_location=device)
+    model.load_state_dict(ckpt["model_state"])
+    return model.to(device).eval(), cfg
