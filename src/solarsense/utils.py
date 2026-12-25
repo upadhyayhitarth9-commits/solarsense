@@ -144,6 +144,16 @@ def environment_info() -> dict:
 # ---------------------------------------------------------------------------
 # Run registry: one row per training run, in one CSV
 # ---------------------------------------------------------------------------
+# Identifier columns must stay text: pandas would read the commit hash "9e60371" as the
+# number 9 x 10^60371 (= inf) and "0123456" as 123456, silently corrupting the registry.
+REGISTRY_TEXT_COLUMNS = {"run_id": str, "run_name": str, "git_commit": str}
+
+
+def read_registry(path: str | Path) -> pd.DataFrame:
+    """Read runs.csv with identifier columns kept as text (see REGISTRY_TEXT_COLUMNS)."""
+    return pd.read_csv(path, dtype=REGISTRY_TEXT_COLUMNS)
+
+
 def append_to_registry(path: str | Path, row: dict) -> None:
     """Append one run to the registry CSV (created on first use).
 
@@ -153,14 +163,14 @@ def append_to_registry(path: str | Path, row: dict) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     new = pd.DataFrame([row])
-    table = pd.concat([pd.read_csv(path), new], ignore_index=True) if path.exists() else new
+    table = pd.concat([read_registry(path), new], ignore_index=True) if path.exists() else new
     table.to_csv(path, index=False)
 
 
 def update_registry(path: str | Path, run_id: str, values: dict) -> None:
     """Fill in extra columns (e.g. test metrics) for an existing run."""
     path = Path(path)
-    table = pd.read_csv(path)
+    table = read_registry(path)
     match = table["run_id"] == run_id
     if not match.any():
         raise KeyError(f"run_id {run_id!r} not found in {path}")

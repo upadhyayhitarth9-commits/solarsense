@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from solarsense.metrics import SERIES_COLORS
+from solarsense.utils import read_registry
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +33,7 @@ def load_registry(registry: str | Path | pd.DataFrame, include_dirty: bool = Fal
     out by default; `include_dirty=True` keeps them (e.g. for a quick look
     while debugging, never for the report).
     """
-    table = registry.copy() if isinstance(registry, pd.DataFrame) else pd.read_csv(registry)
+    table = registry.copy() if isinstance(registry, pd.DataFrame) else read_registry(registry)
     if include_dirty:
         return table
     if "git_commit" not in table.columns:
