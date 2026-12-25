@@ -1,0 +1,2 @@
+prompt_set,val_macro_f1,test_macro_f1,test_accuracy,test_recall_Clean,test_recall_Dusty,test_recall_Bird-drop,test_recall_Snow-covered,test_recall_Electrical-damage,test_recall_Physical-damage
+descriptive,0.5148,0.4408,0.5124,0.9643,0.1724,0.3478,0.9444,0.0,0.625
