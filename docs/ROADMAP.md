@@ -17,8 +17,8 @@ Core tickets of that part are done. Tickets added later are tagged; untagged tic
 | SS-02 | Engineering setup: tests, CI, pre-commit, run registry, docs | Claude | You | SS-01 | ✅ |
 | SS-03 | GitHub repo, branch protection, board, connect GitHub to Claude | You | Claude | SS-02 | ✅ |
 | SS-04 | Run notebook 01 on Colab, freeze and commit split, fill data card | You | Claude | SS-03 | ✅ |
-| SS-05 | Transfer learning: ResNet-18 and EfficientNet-B0 | You | Claude | SS-04 | 🟦 |
-| SS-06 | Grad-CAM heatmaps (module + notebook) | You | Claude | SS-05 | ⬜ |
+| SS-05 | Transfer learning: ResNet-18 and EfficientNet-B0 | You | Claude | SS-04 | ✅ |
+| SS-06 | Grad-CAM heatmaps (module + notebook) | You | Claude | SS-05 | 🟪 |
 | SS-07 | Results aggregation: `runs.csv` → mean ± std tables and plots | Claude | You | SS-02 | 🟪 |
 | SS-08 | Experiment: Part 1 model comparison (4 models × 3 seeds) | You | Claude | SS-05, SS-07 | ⬜ |
 | SS-09 | **Core:** CLIP zero-shot baseline (no training), compared with the trained models | You | Claude | SS-04 | ⬜ |
