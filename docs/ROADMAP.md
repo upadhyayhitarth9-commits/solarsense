@@ -21,13 +21,13 @@ Core tickets of that part are done. Tickets added later are tagged; untagged tic
 | SS-06 | Grad-CAM heatmaps (module + notebook) | You | Claude | SS-05 | 🟪 |
 | SS-07 | Results aggregation: `runs.csv` → mean ± std tables and plots | Claude | You | SS-02 | 🟪 |
 | SS-08 | Experiment: Part 1 model comparison (4 models × 3 seeds) | You | Claude | SS-05, SS-07 | 🟪 |
-| SS-09 | **Core:** CLIP zero-shot baseline (no training), compared with the trained models | You | Claude | SS-04 | 🟪 |
+| SS-09 | **Core:** CLIP zero-shot baseline (no training), compared with the trained models | You | Claude | SS-04 | ✅ |
 
 ## Sprint 2 (Week 2): Part 2, synthetic rare defects
 
 | ID | Ticket | Owner | Reviewer | Depends | Status |
 |---|---|---|---|---|---|
-| SS-10 | Rare-class training-image export and GAN data pipeline | Claude | You | SS-04 | ⬜ |
+| SS-10 | Rare-class training-image export and GAN data pipeline | Claude | You | SS-04 | 🟪 |
 | SS-11 | DCGAN on rare classes (baseline generator) | You | Claude | SS-10 | ⬜ |
 | SS-12 | StyleGAN2-ADA (or diffusion) training on Colab | You | Claude (pairing) | SS-10 | ⬜ |
 | SS-13 | FID evaluation module | Claude | You | SS-10 | ⬜ |
