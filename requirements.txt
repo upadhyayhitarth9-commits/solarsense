@@ -10,8 +10,7 @@ matplotlib
 pillow
 pyyaml
 kagglehub
+transformers>=5    # CLIP zero-shot baseline (SS-09)
 
 # Coming later in the project (uncomment when needed):
-# grad-cam          # Grad-CAM heatmaps (Week 1, after transfer learning)
-# timm              # EfficientNet and other pretrained backbones
 # streamlit         # dashboard (Week 4)
