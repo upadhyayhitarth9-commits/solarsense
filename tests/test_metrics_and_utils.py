@@ -63,3 +63,17 @@ def test_registry_append_and_update(tmp_path):
 
 def test_git_commit_outside_repo(tmp_path):
     assert git_commit(tmp_path) == "unknown"
+
+
+def test_registry_keeps_commit_hashes_as_text(tmp_path):
+    """'9e60371' looks like scientific notation and '0123456' like an integer to pandas;
+    both must survive being appended to and re-read from the registry unchanged."""
+    from solarsense.reporting import load_registry
+    from solarsense.utils import read_registry
+
+    path = tmp_path / "runs.csv"
+    append_to_registry(path, {"run_id": "r1", "git_commit": "9e60371", "val_macro_f1": 0.5})
+    append_to_registry(path, {"run_id": "r2", "git_commit": "0123456", "val_macro_f1": 0.6})
+    update_registry(path, "r1", {"test_macro_f1": 0.55})
+    assert list(read_registry(path)["git_commit"]) == ["9e60371", "0123456"]
+    assert list(load_registry(path)["git_commit"]) == ["9e60371", "0123456"]

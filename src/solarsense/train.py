@@ -356,3 +356,26 @@ def load_trained_model(run_dir: str | Path, device=None) -> tuple[nn.Module, Tra
     ckpt = torch.load(run_dir / "best.pt", map_location=device)
     model.load_state_dict(ckpt["model_state"])
     return model.to(device).eval(), cfg
+
+
+def evaluate_saved_run_on_test(run_dir: str | Path, data_root: str | Path, num_workers: int = 0) -> dict:
+    """Evaluate a finished run (from its folder) on the test set: once, for a final model.
+
+    Same effect as evaluate_on_test(), but works on runs trained earlier, e.g. by
+    scripts/train_classifier.py. Refuses to run twice for the same run: looking at
+    test results, changing something and testing again would quietly turn the test
+    set into a second validation set (ADR 0003).
+    """
+    run_dir = Path(run_dir)
+    if (run_dir / "test_metrics.json").exists():
+        raise RuntimeError(f"{run_dir.name} was already evaluated on the test set (test_metrics.json exists)")
+    model, cfg = load_trained_model(run_dir)
+    device = next(model.parameters()).device
+    loaders = make_loaders(
+        cfg.splits_dir, data_root, cfg.image_size, cfg.batch_size, False, num_workers, cfg.seed
+    )
+    metrics = evaluate(model, loaders["test"], device)
+    save_json(metrics, run_dir / "test_metrics.json")
+    update_registry(run_dir.parent / REGISTRY_NAME, run_dir.name, _metric_columns("test", metrics))
+    logger.info("%s: test macro-F1 %.3f", run_dir.name, metrics["macro_f1"])
+    return metrics
