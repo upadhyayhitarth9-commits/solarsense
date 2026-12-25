@@ -1,0 +1,22 @@
+# ResNet-18, ImageNet-pretrained, whole network fine-tuned (SS-05).
+# lr is 10x smaller than the small CNN's 0.001: the pretrained weights are already good,
+# so updates should only nudge them; a large lr would destroy the ImageNet features in
+# the first few steps. augment=true because augmentation helped the baseline (SS-04).
+# epochs and patience match baseline_cnn.yaml so the comparison in SS-08 is fair.
+run_name: resnet18_finetune
+model: resnet18
+pretrained: true
+freeze_backbone: false
+image_size: 224
+batch_size: 32
+epochs: 40
+lr: 0.0001
+weight_decay: 0.0001
+augment: true
+class_weighted_loss: false
+patience: 12
+num_workers: 2
+seed: 42
+amp: true
+splits_dir: splits
+output_dir: outputs
